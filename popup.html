@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Poke'Catch Tracker</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="hdr">
+    <div class="hdr-left">
+      <div class="title">Poke'Catch Tracker</div>
+      <div id="metaSub" class="sub">Connecting to tab…</div>
+    </div>
+    <div class="hdr-right">
+      <span id="dexPill" class="pill pill-accent">—</span>
+      <button id="btnSidePanel" class="icon-btn" title="Dock in Chrome Side Panel">◫</button>
+      <button id="btnPopout" class="icon-btn" title="Open in floating window">🗗</button>
+      <button id="btnAlerts" class="icon-btn" title="Toggle toolbar badge alerts">🔔</button>
+      <button id="btnRefresh" class="icon-btn" title="Refresh from live save">↻</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="roamers">🧭 Roam <span id="bRoam" class="badge">0</span></button>
+    <button class="tab" data-tab="catch">🔍 Catch <span id="bCatch" class="badge">0</span></button>
+    <button class="tab" data-tab="megas">💎 Megas <span id="bMegas" class="badge">0</span></button>
+    <button class="tab" data-tab="boss">🧠 Boss</button>
+    <button class="tab" data-tab="events">⚡ Events <span id="bEvents" class="badge">0</span></button>
+    <button class="tab" data-tab="completion">🏆 Goals</button>
+  </nav>
+
+  <main id="content" class="content">
+    <div class="empty">Loading save from pokecatch-online.app…</div>
+  </main>
+
+  <script src="engine.js"></script>
+  <script src="optimizer.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
