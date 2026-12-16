@@ -28,7 +28,25 @@ const MEGA_CHAPTER_RAIDS = [
   { key: 'abomasite',    name: 'Abomasite',    where: 'Sinnoh Ch.55 · Route 216/217 (blizzard)' }
 ];
 
-const sentNotifKeys = new Set();
+const NOTIF_TTL_MS = 48 * 60 * 60 * 1000;
+let sentNotifMapCache = null;
+let notifQueue = Promise.resolve();
+
+async function loadSentNotifMap() {
+  if (sentNotifMapCache) return sentNotifMapCache;
+  const { sentNotifMap = {} } = await chrome.storage.local.get({ sentNotifMap: {} });
+  sentNotifMapCache = (sentNotifMap && typeof sentNotifMap === 'object') ? { ...sentNotifMap } : {};
+  return sentNotifMapCache;
+}
+
+async function saveSentNotifMap(map, now) {
+  const cutoff = now - NOTIF_TTL_MS;
+  const entries = Object.entries(map).filter(([, ts]) => typeof ts === 'number' && ts >= cutoff);
+  entries.sort((a, b) => b[1] - a[1]);
+  const pruned = Object.fromEntries(entries.slice(0, 300));
+  sentNotifMapCache = pruned;
+  await chrome.storage.local.set({ sentNotifMap: pruned });
+}
 
 function fnvHash(str) {
   let h = 2166136261;
@@ -55,33 +73,39 @@ async function getNotifyPrefs() {
   return { ...DEFAULT_NOTIFY_PREFS, ...notifyPrefs, enabled: notifyPrefs.enabled ?? badgeAlerts };
 }
 
-async function sendDesktopNotif({ key, category, title, message, force = false }) {
-  if (!chrome.notifications?.create) return { ok: false, err: 'notifications API unavailable' };
-  const prefs = await getNotifyPrefs();
-  if (!force) {
-    if (!prefs.enabled) return { ok: false, skipped: 'disabled' };
-    if (category && prefs[category] === false) return { ok: false, skipped: 'category_off' };
-    if (key && sentNotifKeys.has(key)) return { ok: false, skipped: 'dedup' };
-  }
-  if (key) {
-    sentNotifKeys.add(key);
-    if (sentNotifKeys.size > 300) {
-      const first = sentNotifKeys.values().next().value;
-      sentNotifKeys.delete(first);
+function sendDesktopNotif(opts) {
+  const run = async () => {
+    const { key, category, title, message, force = false } = opts || {};
+    if (!chrome.notifications?.create) return { ok: false, err: 'notifications API unavailable' };
+    const prefs = await getNotifyPrefs();
+    const now = Date.now();
+    const sentMap = await loadSentNotifMap();
+    if (!force) {
+      if (!prefs.enabled) return { ok: false, skipped: 'disabled' };
+      if (category && prefs[category] === false) return { ok: false, skipped: 'category_off' };
+      if (key && sentMap[key] && (now - sentMap[key]) < NOTIF_TTL_MS) {
+        return { ok: false, skipped: 'dedup' };
+      }
     }
-  }
-  const notifId = key ? `pc:${key}:${Date.now()}` : `pc:${Date.now()}`;
-  return new Promise(resolve => {
-    chrome.notifications.create(notifId, {
-      type: 'basic',
-      iconUrl: chrome.runtime.getURL('icon.png'),
-      title: title || "Poke'Catch Tracker",
-      message: message || '',
-      priority: 2
-    }, id => {
-      resolve({ ok: !chrome.runtime.lastError, id, err: chrome.runtime.lastError?.message || null });
+    if (key) {
+      sentMap[key] = now;
+      await saveSentNotifMap(sentMap, now);
+    }
+    const notifId = (!force && key) ? `pc:${key}` : `pc:${key || 'test'}:${now}`;
+    return new Promise(resolve => {
+      chrome.notifications.create(notifId, {
+        type: 'basic',
+        iconUrl: chrome.runtime.getURL('icon.png'),
+        title: title || "Poke'Catch Tracker",
+        message: message || '',
+        priority: 2
+      }, id => {
+        resolve({ ok: !chrome.runtime.lastError, id, err: chrome.runtime.lastError?.message || null });
+      });
     });
-  });
+  };
+  notifQueue = notifQueue.then(run, run);
+  return notifQueue;
 }
 
 function computeAlerts(save, now) {

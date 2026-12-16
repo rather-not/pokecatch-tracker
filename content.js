@@ -62,8 +62,8 @@ function checkStateTransitions(save, now) {
     pendingKey: save.adv?.pending ? `${save.adv.pending.kind || 'cap'}:${save.adv.pending.id || save.adv.pending.uid || ''}` : null,
     monUids: new Set((save.mons || []).map(m => m?.uid).filter(Boolean)),
     megaTotals: getMegaTotals(save),
-    underPending: new Map((save.under?.slots || []).filter(s => s?.id).map(s => [s.id, { theme: s.theme, floors: s.res?.floors || 0, done: (s.end || 0) <= now }])),
-    activeBuffs: new Set(Object.entries(save.buffs || {}).filter(([, b]) => b?.until > now).map(([k]) => k)),
+    underPending: new Map((save.under?.slots || []).filter(s => s?.id && s?.end > 0).map(s => [s.id, { theme: s.theme, floors: s.res?.floors || 0, end: s.end, done: s.end <= now }])),
+    activeBuffs: new Map(Object.entries(save.buffs || {}).filter(([, b]) => b?.until > now).map(([k, b]) => [k, b.until])),
     roamers: Object.fromEntries(Object.entries(save.roam?.at || {}).map(([id, r]) => [id, r?.ch])),
     candyFloor: save.candy?.run ? (save.candy.run.floor || 1) : null,
     towerFloor: save.tower?.run ? (save.tower.run.floor || 1) : null
@@ -77,6 +77,8 @@ function checkStateTransitions(save, now) {
   // 1a. Boss actually CAPTURED (new mon in save.mons matching a tracked boss, Raid, or Legendary tries)
   for (const m of (save.mons || [])) {
     if (!m?.uid || prevSnap.monUids.has(m.uid)) continue;
+    // Ignore stale/cloud-synced mons caught more than 2 minutes ago
+    if (m.caughtAt && (now - m.caughtAt) > 120000) continue;
     const bossInfo = recentBosses.get(m.uid);
     const isRaidCatch = typeof m.where === 'string' && m.where.startsWith('Raid');
     const isLegCatch = typeof m.tries === 'number' && m.tries > 0;
@@ -123,12 +125,12 @@ function checkStateTransitions(save, now) {
     );
   }
 
-  // 2. Underground expedition finished
+  // 2. Underground expedition finished (keyed by id + end timestamp; ignore stale >5m old)
   for (const [id, info] of cur.underPending.entries()) {
     const prev = prevSnap.underPending.get(id);
-    if (info.done && prev && !prev.done) {
+    if (info.done && prev && !prev.done && (now - info.end) < 5 * 60 * 1000) {
       sendNotify(
-        `under:${id}`,
+        `under:${id}:${info.end}`,
         'underground',
         '⛏️ Underground Expedition Finished!',
         `Your ${info.theme} expedition (${info.floors}F) is ready to claim.`
@@ -136,11 +138,11 @@ function checkStateTransitions(save, now) {
     }
   }
 
-  // 3. Active Berry Buff expired
-  for (const slot of prevSnap.activeBuffs) {
-    if (!cur.activeBuffs.has(slot)) {
+  // 3. Active Berry Buff expired (keyed by slot + exact expiry timestamp; ignore stale >5m old)
+  for (const [slot, prevUntil] of prevSnap.activeBuffs.entries()) {
+    if (!cur.activeBuffs.has(slot) && (now - prevUntil) < 5 * 60 * 1000) {
       sendNotify(
-        `buff:${slot}:${Math.floor(now / 60000)}`,
+        `buff:${slot}:${prevUntil}`,
         'buffs',
         `🍓 ${slot.toUpperCase()} Berry Buff Expired`,
         `Your ${slot} berry buff just ran out.`
@@ -520,7 +522,7 @@ function onMsg(msg, _sender, sendResponse) {
       const raw = localStorage.getItem('gachamon-save-v1');
       sendResponse({
         ok: true,
-        version: '2.10.5',
+        version: '2.10.7',
         now: Date.now(),
         save: raw ? JSON.parse(raw) : null,
         liveFight: activeFight ? {

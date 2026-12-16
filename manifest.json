@@ -1,13 +1,22 @@
 {
   "manifest_version": 3,
   "name": "Poke'Catch Completion Tracker",
-  "version": "2.10.5",
+  "version": "2.10.7",
   "description": "Read-only tracker for Poke'Catch Online: roamers, catchable missing Pokedex entries, weather forecasts, daily spots, alternate forms, boss optimizer, battle telemetry, and desktop notifications.",
   "icons": {
     "128": "icon.png"
   },
-  "permissions": ["tabs", "alarms", "storage", "scripting", "sidePanel", "notifications"],
-  "host_permissions": ["https://pokecatch-online.app/*"],
+  "permissions": [
+    "tabs",
+    "alarms",
+    "storage",
+    "scripting",
+    "sidePanel",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://pokecatch-online.app/*"
+  ],
   "side_panel": {
     "default_path": "popup.html?mode=sidepanel"
   },
@@ -20,8 +29,12 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://pokecatch-online.app/*"],
-      "js": ["content.js"],
+      "matches": [
+        "https://pokecatch-online.app/*"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
   ]
