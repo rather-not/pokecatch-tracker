@@ -677,13 +677,91 @@ function computeMissingForms(gd, save, weatherRes, now) {
   };
 }
 
+const ARCEUS_PLATES_ORDER = ['fire','water','grass','electric','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'];
+const FORM_NAME_CACHE = new WeakMap();
+
+function getFormMap(gd) {
+  let map = FORM_NAME_CACHE.get(gd);
+  if (map) return map;
+  map = new Map();
+  for (const f of (gd?.forms || [])) {
+    if (f?.id) map.set(Number(f.id), f);
+  }
+  FORM_NAME_CACHE.set(gd, map);
+  return map;
+}
+
+function formatSlugSuffix(slug, baseSlug) {
+  let rest = String(slug || '');
+  if (baseSlug && rest.startsWith(baseSlug + '-')) rest = rest.slice(baseSlug.length + 1);
+  else rest = rest.replace(/^[a-z0-9]+-/, '');
+  return rest.split('-').filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+}
+
+function formatPokemonName(gd, id, bd = null) {
+  const num = Number(id);
+  const names = gd?.pokemon || {};
+  if (names[String(num)]) return names[String(num)];
+
+  // Special Mega X/Y & Primal forms
+  if (num === 70061) return 'Mega Charizard X';
+  if (num === 70062) return 'Mega Charizard Y';
+  if (num === 71501) return 'Mega Mewtwo X';
+  if (num === 71502) return 'Mega Mewtwo Y';
+  if (num === 73821) return 'Primal Kyogre';
+  if (num === 73831) return 'Primal Groudon';
+
+  // Unown forms (20101..20127)
+  if (num >= 20101 && num <= 20127) {
+    return `Unown (${UNOWN_LETTERS[num - 20100] || (num - 20100)})`;
+  }
+
+  // Arceus Plate forms (49301..49317)
+  if (num >= 49301 && num <= 49317) {
+    const pl = ARCEUS_PLATES_ORDER[num - 49301];
+    return pl ? `Arceus (${pl[0].toUpperCase() + pl.slice(1)})` : `Arceus (#${num})`;
+  }
+
+  // Check battle-data entry first (has exact slug & mega flag)
+  const d = bd?.dex?.[String(num)];
+  if (d?.base && names[String(d.base)]) {
+    const baseName = names[String(d.base)];
+    if (d.mega || /-mega(?:-|$)|-primal$/.test(d.slug || '')) {
+      if (/-primal$/.test(d.slug || '')) return `Primal ${baseName}`;
+      if (/-mega-x$/.test(d.slug || '')) return `Mega ${baseName} X`;
+      if (/-mega-y$/.test(d.slug || '')) return `Mega ${baseName} Y`;
+      return `Mega ${baseName}`;
+    }
+    const suffix = d.slug ? formatSlugSuffix(d.slug) : 'Alt';
+    return `${baseName} (${suffix})`;
+  }
+
+  // Check game-data forms table (available even before battle-data loads)
+  const form = getFormMap(gd).get(num);
+  if (form?.base && names[String(form.base)]) {
+    const suffix = form.slug ? formatSlugSuffix(form.slug) : (form.form || 'Alt');
+    return `${names[String(form.base)]} (${suffix})`;
+  }
+
+  // Standard Mega ID encoding: 70000 + baseId * 10 + variant
+  if (num >= 70000 && num < 80000) {
+    const baseId = Math.floor((num - 70000) / 10);
+    const variant = (num - 70000) % 10;
+    if (names[String(baseId)]) {
+      return variant === 2 ? `Mega ${names[String(baseId)]} Y` : `Mega ${names[String(baseId)]}`;
+    }
+  }
+
+  return `#${num}`;
+}
+
 function buildTrackerReport(gd, save, now = Date.now()) {
   const names = gd.pokemon || {};
   const i18n = gd.i18n || {};
   const itemsEn = gd.itemsEn || {};
   const tr = s => (s && i18n[s]) || s;
   const itemName = slug => (slug && itemsEn[slug]) || slug;
-  const monName = id => names[String(id)] || `#${id}`;
+  const monName = id => formatPokemonName(gd, id);
   const dex = save.dex || {};
   const seen = save.seen || {};
   const unlockedCh = save.adv?.unlocked ?? 0;
@@ -1423,5 +1501,5 @@ function computeLevelPlan(gd, save, opts = {}) {
 }
 
 if (typeof window !== 'undefined') {
-  window.PokeCatchEngine = { buildTrackerReport, computeLevelPlan, WEATHER_ICONS };
+  window.PokeCatchEngine = { buildTrackerReport, computeLevelPlan, formatPokemonName, WEATHER_ICONS };
 }

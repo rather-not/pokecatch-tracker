@@ -272,10 +272,18 @@ function optimizeForBoss(gd, bd, save, bossPreset, mode = 'balanced', eliteTier 
   const monName = id => {
     const bp = BOSS_PRESETS.find(b => b.id === Number(id));
     if (bp) return bp.name;
+    if (typeof window !== 'undefined' && window.PokeCatchEngine?.formatPokemonName) {
+      return window.PokeCatchEngine.formatPokemonName(gd, id, bd);
+    }
     if (names[String(id)]) return names[String(id)];
     const d = bd.dex[String(id)];
     if (d?.base && names[String(d.base)]) {
-      if (isMegaDex(d)) return `Mega ${names[String(d.base)]}`;
+      if (isMegaDex(d)) {
+        if (/-primal$/.test(d.slug || '')) return `Primal ${names[String(d.base)]}`;
+        if (/-mega-x$/.test(d.slug || '')) return `Mega ${names[String(d.base)]} X`;
+        if (/-mega-y$/.test(d.slug || '')) return `Mega ${names[String(d.base)]} Y`;
+        return `Mega ${names[String(d.base)]}`;
+      }
       const suffix = d.slug ? d.slug.split('-').slice(1).map(s => s[0].toUpperCase() + s.slice(1)).join(' ') : 'Alt';
       return `${names[String(d.base)]} (${suffix})`;
     }

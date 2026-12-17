@@ -554,14 +554,7 @@ function renderBossOptimizer() {
   const monLabel = id => {
     const bp = presets.find(b => b.id === id);
     if (bp) return bp.name;
-    if (GAME_DATA?.pokemon?.[String(id)]) return GAME_DATA.pokemon[String(id)];
-    const d = BATTLE_DATA?.dex?.[String(id)];
-    if (d?.base && GAME_DATA?.pokemon?.[String(d.base)]) {
-      if (d.mega || /-mega(?:-|$)|-primal$/.test(d.slug || '')) return `Mega ${GAME_DATA.pokemon[String(d.base)]}`;
-      const suffix = d.slug ? d.slug.split('-').slice(1).map(s => s[0].toUpperCase() + s.slice(1)).join(' ') : 'Alt';
-      return `${GAME_DATA.pokemon[String(d.base)]} (${suffix})`;
-    }
-    return `#${id}`;
+    return window.PokeCatchEngine.formatPokemonName(GAME_DATA, id, BATTLE_DATA);
   };
   const filteredLogs = LOGS_SHOW_ALL ? BATTLE_LOGS : BATTLE_LOGS.filter(l => l.bossId === preset.id);
   const thisBossCount = BATTLE_LOGS.filter(l => l.bossId === preset.id).length;
@@ -728,7 +721,7 @@ function renderLevelPlanner() {
   const p = lp.plan;
 
   const labelMon = m => {
-    const baseName = names[String(m.id)] || `#${m.id}`;
+    const baseName = window.PokeCatchEngine.formatPokemonName(GAME_DATA, m.id, BATTLE_DATA);
     return `${m.shiny ? '✨ ' : ''}${baseName} (Lv.${m.level || 1}${m.rank ? ` R${m.rank}` : ''})`;
   };
 
