@@ -15,6 +15,12 @@ let LIVE_FIGHT = null;
 let MONITOR_STATUS = null;
 let BATTLE_LOGS = [];
 let LOGS_SHOW_ALL = false;
+let LVL_TARGET_RANK = 1;
+let LVL_MON_UID = '';
+let LVL_START_MODE = 'rankup'; // 'rankup' (Lv. 5) | 'current' (mon's current level)
+let LVL_USE_BP = true;
+let LVL_USE_SHARDS = true;
+let LVL_EXTRA_RARE = 0;
 let NOTIFY_PREFS = {
   enabled: true,
   bossCaptured: true,
@@ -509,12 +515,21 @@ function renderBossOptimizer() {
     if (res.rankUpSuggestions?.length) {
       html += `<div class="section-title"><span>Best Underground +1 Rank ROI</span><span>Top 6 impact</span></div>`;
       for (const rk of res.rankUpSuggestions.slice(0, 4)) {
+        const lp = window.PokeCatchEngine.computeLevelPlan(GAME_DATA, LIVE_SAVE, { targetRank: rk.toRank, startLevel: 5, startXp: 0, useBp: LVL_USE_BP, useShards: LVL_USE_SHARDS });
+        const costTag = lp.bagAloneReady
+          ? `<span class="pill pill-green">✅ Bag ready</span>`
+          : lp.plan.totalAffordable
+            ? `<span class="pill pill-accent">💰 ${(lp.plan.martBuy.cost / 1e6).toFixed(1)}M ₽${lp.plan.totalBpSpent ? ` + ${lp.plan.totalBpSpent} BP` : ''}</span>`
+            : `<span class="pill pill-red">⚠️ Short ${(lp.plan.moneyShortBy / 1e6).toFixed(1)}M ₽</span>`;
         html += `<div class="card">
           <div class="card-row">
             <div class="card-title">${rk.shiny ? '✨ ' : ''}${esc(rk.name)} <span class="pill pill-purple">R${rk.fromRank} → R${rk.toRank}</span></div>
             <span class="pill pill-green">+${rk.teamTotalGainPct}% Total</span>
           </div>
-          <div class="card-meta">Team DPS: <strong>+${rk.teamDpsGainPct}%</strong> (+${rk.dpsDelta}/t) · Total Dmg: <strong>+${rk.teamTotalGainPct}%</strong> (+${rk.totalDelta.toLocaleString()})</div>
+          <div class="card-row" style="margin-top:3px;">
+            <div class="card-meta" style="margin:0;">Team DPS: <strong>+${rk.teamDpsGainPct}%</strong> (+${rk.dpsDelta}/t) · Total: <strong>+${rk.teamTotalGainPct}%</strong></div>
+            <button class="filter-btn" data-jump-rank-uid="${esc(rk.uid)}" data-jump-rank-to="${rk.toRank}" title="Open in Rank-Up Candy Planner">${costTag}</button>
+          </div>
         </div>`;
       }
     }
@@ -663,6 +678,184 @@ function renderBossOptimizer() {
     }
   }
   html += `</details>`;
+
+  return html;
+}
+
+function fmtPokedollars(n) {
+  if (n >= 1e6) return `${(n / 1e6).toFixed(2)}M ₽`;
+  if (n >= 1e4) return `${Math.round(n / 1e3).toLocaleString()}k ₽`;
+  return `${Math.round(n).toLocaleString()} ₽`;
+}
+
+function fmtXp(n) {
+  if (n >= 1e6) return `${(n / 1e6).toFixed(2)}M XP`;
+  if (n >= 1e3) return `${Math.round(n / 1e3).toLocaleString()}k XP`;
+  return `${Math.round(n).toLocaleString()} XP`;
+}
+
+function fmtCandyCounts(c) {
+  const parts = [];
+  if (c.big) parts.push(`<strong>${c.big}</strong> Big`);
+  if (c.xl) parts.push(`<strong>${c.xl}</strong> XL`);
+  if (c.m) parts.push(`<strong>${c.m}</strong> M`);
+  if (c.s) parts.push(`<strong>${c.s}</strong> S`);
+  return parts.length ? parts.join(' · ') : 'None';
+}
+
+function renderLevelPlanner() {
+  if (!LIVE_SAVE || !GAME_DATA) return `<div class="empty">Loading save…</div>`;
+  const names = GAME_DATA.pokemon || {};
+  const mons = (LIVE_SAVE.mons || []).slice().sort((a, b) => ((b.rank || 0) - (a.rank || 0)) || ((b.level || 0) - (a.level || 0)));
+  const selectedMon = LVL_MON_UID ? mons.find(m => m.uid === LVL_MON_UID) : null;
+
+  const startLevel = (selectedMon && LVL_START_MODE === 'current' && (selectedMon.level || 1) < 100)
+    ? (selectedMon.level || 1)
+    : 5;
+  const startXp = (selectedMon && LVL_START_MODE === 'current' && (selectedMon.level || 1) < 100)
+    ? (selectedMon.xp || 0)
+    : 0;
+  const targetRank = LVL_TARGET_RANK;
+
+  const lp = window.PokeCatchEngine.computeLevelPlan(GAME_DATA, LIVE_SAVE, {
+    targetRank,
+    startLevel,
+    startXp,
+    useBp: LVL_USE_BP,
+    useShards: LVL_USE_SHARDS,
+    extraRareCandies: LVL_EXTRA_RARE
+  });
+  const p = lp.plan;
+
+  const labelMon = m => {
+    const baseName = names[String(m.id)] || `#${m.id}`;
+    return `${m.shiny ? '✨ ' : ''}${baseName} (Lv.${m.level || 1}${m.rank ? ` R${m.rank}` : ''})`;
+  };
+
+  let html = `<div class="section-title"><span>Rank-Up → Lv. 100 Candy Planner</span><span>${esc(lp.regKey.toUpperCase())} (×${lp.regXp} XP)</span></div>`;
+
+  // Target Rank buttons
+  html += `<div class="filter-bar">
+    ${[0, 1, 2, 3, 4, 5].map(r => `<button class="filter-btn ${targetRank === r ? 'active' : ''}" data-lvl-rank="${r}">${r === 0 ? 'R0' : `R${r} (${r - 1}→${r})`}</button>`).join('')}
+  </div>`;
+
+  // Optional Pokemon picker + Start Level toggle
+  html += `<select id="lvlMonSelect" class="boss-select">
+    <option value="">Any Pokémon · After Rank-Up (Lv. 5 → 100)</option>
+    ${mons.slice(0, 120).map(m => `<option value="${esc(m.uid)}" ${m.uid === LVL_MON_UID ? 'selected' : ''}>${esc(labelMon(m))}</option>`).join('')}
+  </select>`;
+
+  if (selectedMon && (selectedMon.level || 1) < 100) {
+    html += `<div class="filter-bar">
+      <button class="filter-btn ${LVL_START_MODE === 'rankup' ? 'active' : ''}" data-lvl-mode="rankup">After Rank-Up (Lv. 5 → 100)</button>
+      <button class="filter-btn ${LVL_START_MODE === 'current' ? 'active' : ''}" data-lvl-mode="current">Current (Lv. ${selectedMon.level} → 100)</button>
+    </div>`;
+  }
+
+  // Options bar (BP, Shards, +Rare simulator)
+  html += `<div class="card" style="padding:7px 9px;">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:11.5px;">
+      <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+        <input type="checkbox" id="lvlUseBp" ${LVL_USE_BP ? 'checked' : ''} />
+        <span>Use Battle Tower BP (<strong>${lp.currencies.bp}</strong>)</span>
+      </label>
+      ${lp.currencies.shards >= 30 ? `<label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+        <input type="checkbox" id="lvlUseShards" ${LVL_USE_SHARDS ? 'checked' : ''} />
+        <span>Use Shards (<strong>${lp.currencies.shards}</strong>)</span>
+      </label>` : ''}
+      <div style="display:flex;align-items:center;gap:4px;margin-left:auto;">
+        <span style="color:var(--muted);">+Rare:</span>
+        <button class="filter-btn" data-lvl-rare-delta="-5">-5</button>
+        <button class="filter-btn" data-lvl-rare-delta="-1">-1</button>
+        <strong class="mono">${LVL_EXTRA_RARE}</strong>
+        <button class="filter-btn" data-lvl-rare-delta="1">+1</button>
+        <button class="filter-btn" data-lvl-rare-delta="5">+5</button>
+      </div>
+    </div>
+  </div>`;
+
+  // Verdict Card
+  const verdictBorder = lp.bagAloneReady ? 'var(--green)' : (p.totalAffordable ? 'var(--accent)' : 'var(--red)');
+  const verdictTitle = lp.bagAloneReady
+    ? '✅ Ready from Bag Alone!'
+    : p.totalAffordable
+      ? `✅ Affordable Now · ${fmtPokedollars(p.martBuy.cost)}${p.totalBpSpent ? ` + ${p.totalBpSpent} BP` : ''}${p.shardsSpent ? ` + ${p.shardsSpent} Shards` : ''}`
+      : `⚠️ Short by ${fmtPokedollars(p.moneyShortBy)}`;
+  const verdictPill = lp.bagAloneReady
+    ? `<span class="pill pill-green">0 ₽ spent</span>`
+    : p.totalAffordable
+      ? `<span class="pill pill-green">${fmtPokedollars(p.moneyLeftAfter)} left</span>`
+      : `<span class="pill pill-red">Need more ₽ / Rare</span>`;
+
+  html += `<div class="card" style="border-color:${verdictBorder};">
+    <div class="card-row">
+      <div class="card-title">${verdictTitle}</div>
+      ${verdictPill}
+    </div>
+    <div class="card-meta">Lv. ${startLevel} → 100 at <strong>Rank ${targetRank}</strong> needs <strong>${fmtXp(lp.totalXpAll)}</strong>. Owned bag alone reaches <strong>Lv. ${lp.bagReachLevel}</strong>.</div>`;
+
+  if (!lp.bagAloneReady) {
+    html += `<div class="section-title" style="margin-top:6px;"><span>Optimal Shopping List</span><span>Cheapest mix</span></div>`;
+    const buys = [];
+    if (p.rareFromShards > 0) buys.push(`💎 Event Shop: buy <strong>${p.rareFromShards} Rare Candies</strong> (${p.shardsSpent} Shards)`);
+    if (p.rareFromBp > 0) buys.push(`🗼 Battle Tower: buy <strong>${p.rareFromBp} Rare Candies</strong> (${p.bpSpentRare} BP · saves ~<strong>${fmtPokedollars(p.moneySavedByBpRare)}</strong>!)`);
+    if (p.bigFromBp > 0) buys.push(`🗼 Battle Tower: buy <strong>${p.bigFromBp} Big Exp Candies</strong> (${p.bpSpentExp} BP)`);
+    if (p.martBuy.cost > 0) buys.push(`🏪 Pokémart: buy ${fmtCandyCounts(p.martBuy)} = <strong>${fmtPokedollars(p.martBuy.cost)}</strong>`);
+    for (const line of buys) html += `<div class="card-meta">• ${line}</div>`;
+    if (p.cashSavedByBpShards > 0) {
+      html += `<div class="card-meta" style="color:var(--green);">💡 Keeping BP/Shards would cost <strong>${fmtPokedollars(p.cashOnlyMart.cost)}</strong> (${fmtCandyCounts(p.cashOnlyMart)}) — BP/Shards save you <strong>${fmtPokedollars(p.cashSavedByBpShards)}</strong>!</div>`;
+    }
+  }
+  html += `</div>`;
+
+  // Step-by-step Feeding Order
+  const totalExpFeed = {
+    big: p.bagExpUsed.big + p.bigFromBp + p.martBuy.big,
+    xl: p.bagExpUsed.xl + p.martBuy.xl,
+    m: p.bagExpUsed.m + p.martBuy.m,
+    s: p.bagExpUsed.s + p.martBuy.s
+  };
+  html += `<div class="card">
+    <div class="card-row">
+      <div class="card-title">📋 Exact Feeding Order (Don't Waste Rare Candies Early!)</div>
+    </div>
+    <div class="card-meta"><strong>1. Early levels (Lv. ${startLevel} → Lv. ${p.expTargetLevel}):</strong> Feed Exp Candies: ${fmtCandyCounts(totalExpFeed)}</div>
+    <div class="card-meta"><strong>2. Final levels (Lv. ${p.expTargetLevel} → Lv. 100):</strong> Feed <strong>${p.totalRareUsed} Rare Candies</strong>${p.totalRareUsed ? ` (${[p.rareFromBag ? `${p.rareFromBag} bag` : '', p.rareFromBp ? `${p.rareFromBp} BP` : '', p.rareFromShards ? `${p.rareFromShards} shards` : '', p.rareFromExtra ? `${p.rareFromExtra} extra` : ''].filter(Boolean).join(' + ')})` : ' (none available — using Exp Candies all the way)'}</div>
+  </div>`;
+
+  // Bag & Currencies
+  html += `<div class="card">
+    <div class="card-row">
+      <div class="card-title">🎒 Your Candy Bag & Currencies</div>
+      <span class="pill pill-amber">${fmtPokedollars(lp.currencies.money)} · ${lp.currencies.bp} BP</span>
+    </div>
+    <div class="card-meta">Exp Candies: <strong>${lp.bag.big}</strong> Big (${fmtXp(lp.candies[3].xp)}) · <strong>${lp.bag.xl}</strong> XL (${fmtXp(lp.candies[2].xp)}) · <strong>${lp.bag.m}</strong> M (${fmtXp(lp.candies[1].xp)}) · <strong>${lp.bag.s}</strong> S (${fmtXp(lp.candies[0].xp)})</div>
+    <div class="card-meta">Total Bag Exp: <strong>${fmtXp(lp.bag.totalExpXp)}</strong> · Rare Candies in bag: <strong>${lp.bag.rare}</strong>${lp.currencies.shards ? ` · Event Shards: <strong>${lp.currencies.shards}</strong>` : ''}</div>
+  </div>`;
+
+  // Rare Candy vs Exp Candy Crossover Guide
+  html += `<details open><summary>⚖️ Rare Candy vs Exp Candy Value (Rank ${targetRank})</summary>
+    <div class="card">
+      <div class="card-meta" style="color:var(--accent);"><strong>Battle Tower BP Crossover:</strong> 1 Rare Candy (100 BP) beats 2× Big Exp Candy (100 BP = ${fmtXp(lp.candies[3].xp * 2)}) starting at <strong>Lv. ${lp.bpCrossoverLv}+</strong>!</div>
+      <div class="card-meta" style="margin-top:4px;"><strong>Pokémart ₽ value saved by 1 Rare Candy:</strong></div>
+      <div class="chips" style="margin-top:4px;">
+        ${lp.rareValueMilestones.map(m => `<span class="pill ${m.beatsBpBig ? 'pill-green' : ''}">Lv.${m.lv}→${m.lv + 1}: ${fmtPokedollars(m.moneyValue)}</span>`).join('')}
+      </div>
+      <div class="card-meta" style="margin-top:6px;"><strong>Pokémart ₽/XP efficiency:</strong> Big (0.12 ₽/XP, best) &gt; XL (0.24) &gt; M (0.59) &gt; S (1.48). Buy Big in bulk, then XL/M/S only for the final remainder.</div>
+    </div>
+  </details>`;
+
+  // All Ranks Reference Table
+  html += `<details><summary>📊 All Ranks (R0–R5) Lv. 5 → 100 Cost Table</summary>
+    <div class="card">
+      ${lp.rankTable.map(row => `
+        <div class="card-row" style="padding:3px 0;border-bottom:1px solid var(--border);${row.rank === targetRank ? 'color:var(--accent);font-weight:600;' : ''}">
+          <span>R${row.rank} · ${fmtXp(row.totalXp)}</span>
+          <span>${fmtPokedollars(row.allCashCost)} (${row.bigEquiv} Big) · RC≥Lv.${row.bpCrossoverLv}</span>
+        </div>
+      `).join('')}
+    </div>
+  </details>`;
 
   return html;
 }
@@ -978,6 +1171,7 @@ async function renderActiveTab() {
     }
     el.innerHTML = renderBossOptimizer();
   }
+  else if (ACTIVE_TAB === 'level') el.innerHTML = renderLevelPlanner();
   else if (ACTIVE_TAB === 'events') el.innerHTML = renderEvents(REPORT);
   else el.innerHTML = renderCompletion(REPORT);
 
@@ -1010,6 +1204,60 @@ async function renderActiveTab() {
   el.querySelectorAll('.filter-btn[data-boss-tier]').forEach(btn => {
     btn.addEventListener('click', () => {
       BOSS_TIER = Number(btn.dataset.bossTier);
+      renderActiveTab();
+    });
+  });
+  el.querySelectorAll('[data-jump-rank-uid]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      LVL_MON_UID = btn.dataset.jumpRankUid;
+      LVL_TARGET_RANK = Number(btn.dataset.jumpRankTo) || 1;
+      LVL_START_MODE = 'rankup';
+      ACTIVE_TAB = 'level';
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'level'));
+      renderActiveTab();
+    });
+  });
+  el.querySelectorAll('.filter-btn[data-lvl-rank]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      LVL_TARGET_RANK = Number(btn.dataset.lvlRank);
+      renderActiveTab();
+    });
+  });
+  const lvlMonSel = document.getElementById('lvlMonSelect');
+  if (lvlMonSel) {
+    lvlMonSel.addEventListener('change', () => {
+      LVL_MON_UID = lvlMonSel.value;
+      const mon = (LIVE_SAVE?.mons || []).find(m => m.uid === LVL_MON_UID);
+      if (mon) {
+        LVL_TARGET_RANK = Math.min(5, (mon.rank || 0) + 1);
+        LVL_START_MODE = 'rankup';
+      }
+      renderActiveTab();
+    });
+  }
+  el.querySelectorAll('.filter-btn[data-lvl-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      LVL_START_MODE = btn.dataset.lvlMode;
+      renderActiveTab();
+    });
+  });
+  const lvlUseBpCb = document.getElementById('lvlUseBp');
+  if (lvlUseBpCb) {
+    lvlUseBpCb.addEventListener('change', () => {
+      LVL_USE_BP = lvlUseBpCb.checked;
+      renderActiveTab();
+    });
+  }
+  const lvlUseShardsCb = document.getElementById('lvlUseShards');
+  if (lvlUseShardsCb) {
+    lvlUseShardsCb.addEventListener('change', () => {
+      LVL_USE_SHARDS = lvlUseShardsCb.checked;
+      renderActiveTab();
+    });
+  }
+  el.querySelectorAll('[data-lvl-rare-delta]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      LVL_EXTRA_RARE = Math.max(0, Math.min(95, LVL_EXTRA_RARE + Number(btn.dataset.lvlRareDelta)));
       renderActiveTab();
     });
   });

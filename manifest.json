@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Poke'Catch Completion Tracker",
-  "version": "2.10.8",
+  "version": "2.11.0",
   "description": "Read-only tracker for Poke'Catch Online: roamers, catchable missing Pokedex entries, weather forecasts, daily spots, alternate forms, boss optimizer, battle telemetry, and desktop notifications.",
   "icons": {
     "128": "icon.png"

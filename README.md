@@ -10,6 +10,7 @@ It does not modify `localStorage`, inject into the page's main JavaScript contex
 - **Catch**: Missing Pokemon currently catchable, weather/time-of-day and Friend Safari forecasts, evolutions ready, and prerequisite unlock tracking (Spiritomb souls, Axew fangs, Zygarde cells, Rotom forms).
 - **Megas**: Normal and shiny Mega Stone checklist, drop locations, attempt counts, and hourly Mega Chapter Raid forecasts.
 - **Boss**: Team optimizer for Legendary Mega Raids, Mega Chapter Raids, Roamers, and Legendary Zones (Normal and Elite Tiers I-V). Supports Balanced, Tanky, and Max DPS scoring, level-100 and Underground rank projections, a manual team tester, and local battle telemetry (up to 100 recorded fights per boss).
+- **Rank**: Rank-up to level 100 candy planner. Uses the game's XP curve (`1.5^rank`) and bag inventory to check whether owned candies are enough after a rank-up reset to level 5, or computes the minimum-cost purchase across Battle Tower BP (Rare Candies above the crossover level), Event Shards, and Pokemart Exp Candies, along with feeding order.
 - **Events**: Live status and timers for Underground expeditions, daily raids, World Boss, Candy Factory, Battle Tower, Pokebloc, Daycare, Berry Buffs, Daily Spots, and desktop notification toggles.
 - **Goals**: Alternate forms (Unown, Rotom, Deerling/Sawsbuck, Vivillon, Castform, Flabebe line, Pumpkaboo line, Furfrou), Arceus plates, legendary capture attempt counts, and ready NPC trades.
 

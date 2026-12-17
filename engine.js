@@ -1091,6 +1091,337 @@ function buildTrackerReport(gd, save, now = Date.now()) {
   };
 }
 
+const REGION_XP_MULT = { kanto: 1, johto: 1.25, hoenn: 1.25, sinnoh: 1.35, unova: 1.35, kalos: 1.35 };
+const CHAPTER_TIME_RATIO = Math.pow(40, 1 / 13);
+const XP_LEVEL_GROWTH = Math.pow(CHAPTER_TIME_RATIO, 1 / 8);
+
+function xpToNextLevel(lv, rank, regXp) {
+  const base = Math.floor(0.8 * Math.pow(lv, 2.4) + 10);
+  const g = lv > 10 ? Math.pow(XP_LEVEL_GROWTH, lv - 10) : 1;
+  return Math.floor(base * g * 3 * regXp * Math.pow(1.5, rank));
+}
+
+function getActiveRegionInfo(gd, save) {
+  const chapters = gd.chapters || [];
+  const unlocked = Math.min(save.adv?.unlocked || 0, Math.max(0, chapters.length - 1));
+  const regObj = regionOfChapter(unlocked);
+  const regKey = regObj?.key || 'kanto';
+  const regXp = REGION_XP_MULT[regKey] || 1;
+  // Count gym badges unlocked in active region (determines unlocked Pokemart Exp Candies)
+  let badgesInReg = 0;
+  for (let i = regObj.from; i < (save.adv?.unlocked || 0) && i <= regObj.to && i < chapters.length; i++) {
+    if ((chapters[i]?.steps || []).some(st => st.kind === 'gym' && st.badge)) badgesInReg++;
+  }
+  const totalBadges = (save.adv?.badges || []).length;
+  const martBadges = Math.max(badgesInReg, totalBadges >= 8 && unlocked >= 8 ? 8 : badgesInReg);
+  return { regKey, regXp, martBadges };
+}
+
+function solveMinMartPurchase(xpNeeded, candies) {
+  if (xpNeeded <= 0) return { big: 0, xl: 0, m: 0, s: 0, xp: 0, cost: 0 };
+  const avail = candies.filter(c => c.unlocked);
+  const big = avail.find(c => c.id === 'exp-candy-big');
+  const xl = avail.find(c => c.id === 'exp-candy-xl');
+  const m = avail.find(c => c.id === 'exp-candy-m');
+  const s = avail.find(c => c.id === 'exp-candy-s');
+
+  // Exact minimum cost solver: greedily take full units of the cheapest ₽/XP tier, then brute-force optimal tail
+  const bestTail = rem => {
+    if (rem <= 0) return { big: 0, xl: 0, m: 0, s: 0, xp: 0, cost: 0 };
+    let best = null;
+    const consider = (cb, cxl, cm, cs) => {
+      const xp = (big ? cb * big.xp : 0) + (xl ? cxl * xl.xp : 0) + (m ? cm * m.xp : 0) + (s ? cs * s.xp : 0);
+      if (xp < rem) return;
+      const cost = (big ? cb * big.price : 0) + (xl ? cxl * xl.price : 0) + (m ? cm * m.price : 0) + (s ? cs * s.price : 0);
+      if (!best || cost < best.cost || (cost === best.cost && xp > best.xp)) {
+        best = { big: cb, xl: cxl, m: cm, s: cs, xp, cost };
+      }
+    };
+    const maxBig = big ? 1 : 0;
+    const maxXl = xl ? Math.min(4, Math.ceil(rem / xl.xp)) : 0;
+    for (let cb = 0; cb <= maxBig; cb++) {
+      for (let cxl = 0; cxl <= maxXl; cxl++) {
+        const covered = (big ? cb * big.xp : 0) + (xl ? cxl * xl.xp : 0);
+        const r1 = rem - covered;
+        if (r1 <= 0) { consider(cb, cxl, 0, 0); continue; }
+        const maxM = m ? Math.ceil(r1 / m.xp) : 0;
+        if (m && maxM <= 40) {
+          for (let cm = 0; cm <= maxM; cm++) {
+            const r2 = r1 - cm * m.xp;
+            const cs = r2 > 0 ? (s ? Math.ceil(r2 / s.xp) : Infinity) : 0;
+            if (Number.isFinite(cs)) consider(cb, cxl, cm, cs);
+          }
+        } else {
+          if (m) consider(cb, cxl, maxM, 0);
+          if (s) consider(cb, cxl, 0, Math.ceil(r1 / s.xp));
+        }
+      }
+    }
+    return best || { big: 0, xl: 0, m: 0, s: 0, xp: 0, cost: 0 };
+  };
+
+  if (big) {
+    const baseBig = Math.floor(xpNeeded / big.xp);
+    const tail = bestTail(xpNeeded - baseBig * big.xp);
+    return {
+      big: baseBig + tail.big,
+      xl: tail.xl,
+      m: tail.m,
+      s: tail.s,
+      xp: baseBig * big.xp + tail.xp,
+      cost: baseBig * big.price + tail.cost
+    };
+  }
+  if (xl) {
+    const baseXl = Math.floor(xpNeeded / xl.xp);
+    const tail = bestTail(xpNeeded - baseXl * xl.xp);
+    return {
+      big: 0,
+      xl: baseXl + tail.xl,
+      m: tail.m,
+      s: tail.s,
+      xp: baseXl * xl.xp + tail.xp,
+      cost: baseXl * xl.price + tail.cost
+    };
+  }
+  return bestTail(xpNeeded);
+}
+
+function allocateBagExp(xpNeeded, bag, candies) {
+  let rem = Math.max(0, xpNeeded);
+  const used = { big: 0, xl: 0, m: 0, s: 0, xp: 0 };
+  const order = [
+    ['big', candies.find(c => c.id === 'exp-candy-big').xp, bag.big],
+    ['xl',  candies.find(c => c.id === 'exp-candy-xl').xp,  bag.xl],
+    ['m',   candies.find(c => c.id === 'exp-candy-m').xp,   bag.m],
+    ['s',   candies.find(c => c.id === 'exp-candy-s').xp,   bag.s]
+  ];
+  for (const [k, xp, have] of order) {
+    if (rem <= 0 || have <= 0) continue;
+    const take = Math.min(have, Math.floor(rem / xp));
+    if (take > 0) {
+      used[k] += take;
+      used.xp += take * xp;
+      rem -= take * xp;
+    }
+  }
+  // Cover any small tail using the smallest available owned candy first
+  if (rem > 0) {
+    for (const [k, xp, have] of order.slice().reverse()) {
+      const left = have - used[k];
+      if (left <= 0) continue;
+      const take = Math.min(left, Math.ceil(rem / xp));
+      used[k] += take;
+      used.xp += take * xp;
+      rem = Math.max(0, rem - take * xp);
+      if (rem <= 0) break;
+    }
+  }
+  return used;
+}
+
+function computeLevelPlan(gd, save, opts = {}) {
+  const targetRank = Math.max(0, Math.min(5, Number(opts.targetRank ?? 1)));
+  const startLevel = Math.max(1, Math.min(99, Number(opts.startLevel ?? 5)));
+  const startXp = Math.max(0, Number(opts.startXp ?? 0));
+  const useBp = opts.useBp !== false;
+  const useShards = opts.useShards !== false;
+  const extraRare = Math.max(0, Math.min(95, Math.floor(Number(opts.extraRareCandies || 0))));
+
+  const { regKey, regXp, martBadges } = getActiveRegionInfo(gd, save);
+  const candies = [
+    { id: 'exp-candy-s',   short: 'S',   name: 'Exp Candy S',   xp: Math.round(1000 * 0.6 * regXp),    price: 1200,  bp: null, unlocked: martBadges >= 0 },
+    { id: 'exp-candy-m',   short: 'M',   name: 'Exp Candy M',   xp: Math.round(15000 * 0.6 * regXp),   price: 7200,  bp: null, unlocked: martBadges >= 3 },
+    { id: 'exp-candy-xl',  short: 'XL',  name: 'Exp Candy XL',  xp: Math.round(250000 * 0.6 * regXp),  price: 48000, bp: 15,   unlocked: martBadges >= 6 },
+    { id: 'exp-candy-big', short: 'Big', name: 'Exp Candy Big', xp: Math.round(1000000 * 0.6 * regXp), price: 96000, bp: 50,   unlocked: martBadges >= 8 }
+  ];
+  const bigXp = candies[3].xp;
+
+  // Per-level XP table for targetRank
+  const lvlXp = [];
+  for (let lv = 1; lv < 100; lv++) lvlXp[lv] = xpToNextLevel(lv, targetRank, regXp);
+
+  const xpRange = (fromLv, toLv, initXp = 0) => {
+    if (toLv <= fromLv) return 0;
+    let sum = 0;
+    for (let lv = fromLv; lv < toLv; lv++) sum += lvlXp[lv];
+    return Math.max(0, sum - initXp);
+  };
+
+  const totalLevels = 100 - startLevel;
+  const totalXpAll = xpRange(startLevel, 100, startXp);
+
+  // BP Rare Candy crossover: 100 BP Rare Candy beats 2x 50 BP Big Exp Candy when level XP > 2 * bigXp
+  let bpCrossoverLv = null;
+  for (let lv = 1; lv < 100; lv++) {
+    if (lvlXp[lv] > bigXp * 2) { bpCrossoverLv = lv; break; }
+  }
+
+  const items = save.items || {};
+  const bag = {
+    rare: items['rare-candy'] || 0,
+    s: items['exp-candy-s'] || 0,
+    m: items['exp-candy-m'] || 0,
+    xl: items['exp-candy-xl'] || 0,
+    big: items['exp-candy-big'] || 0
+  };
+  bag.totalExpXp =
+    bag.s * candies[0].xp +
+    bag.m * candies[1].xp +
+    bag.xl * candies[2].xp +
+    bag.big * candies[3].xp;
+
+  const money = save.money || 0;
+  const bpAvail = save.tower?.bp || 0;
+  const shardsAvail = save.events?.shards || 0;
+
+  // Simulate level reached using ONLY owned bag (Exp Candies first, then owned Rare Candies)
+  let bagExpEndLv = startLevel;
+  let remBagXp = bag.totalExpXp + startXp;
+  while (bagExpEndLv < 100 && remBagXp >= lvlXp[bagExpEndLv]) {
+    remBagXp -= lvlXp[bagExpEndLv];
+    bagExpEndLv++;
+  }
+  const bagReachLevel = Math.min(100, bagExpEndLv + bag.rare);
+
+  // Check if owned bag alone reaches Lv. 100
+  const bagRareUsedIfReady = Math.min(bag.rare, totalLevels);
+  const xpNeededAfterBagRare = xpRange(startLevel, 100 - bagRareUsedIfReady, startXp);
+  const bagAloneReady = bag.totalExpXp >= xpNeededAfterBagRare;
+
+  // Compute Optimal Plan (Bag + optional Extra Rare + optional Shards + optional BP + Pokemart ₽)
+  let rareFromBag = Math.min(bag.rare, totalLevels);
+  let rareFromExtra = Math.min(extraRare, Math.max(0, totalLevels - rareFromBag));
+  let rareFromShards = 0;
+  let shardsSpent = 0;
+  let rareFromBp = 0;
+  let bpSpentRare = 0;
+  let moneySavedByBpRare = 0;
+  let bigFromBp = 0;
+  let bpSpentExp = 0;
+
+  let curRare = rareFromBag + rareFromExtra;
+  let xpDeficit = Math.max(0, xpRange(startLevel, 100 - curRare, startXp) - bag.totalExpXp);
+
+  // 1. Spend Event Shards on Rare Candies (30 shards = 3 Rare Candies) if still short
+  if (useShards && xpDeficit > 0 && shardsAvail >= 30) {
+    let shLeft = shardsAvail;
+    while (shLeft >= 30 && xpDeficit > 0 && curRare < totalLevels) {
+      const add = Math.min(3, totalLevels - curRare);
+      rareFromShards += add;
+      curRare += add;
+      shardsSpent += 30;
+      shLeft -= 30;
+      xpDeficit = Math.max(0, xpRange(startLevel, 100 - curRare, startXp) - bag.totalExpXp);
+    }
+  }
+
+  // 2. Spend Battle Tower BP on Rare Candies (100 BP) for levels >= bpCrossoverLv while still short
+  let bpLeft = bpAvail;
+  if (useBp && xpDeficit > 0 && bpLeft >= 100) {
+    while (bpLeft >= 100 && xpDeficit > 0 && curRare < totalLevels) {
+      const topLv = 100 - curRare - 1;
+      if (bpCrossoverLv != null && topLv < bpCrossoverLv) break;
+      rareFromBp++;
+      curRare++;
+      bpSpentRare += 100;
+      bpLeft -= 100;
+      moneySavedByBpRare += Math.round((lvlXp[topLv] / bigXp) * 96000);
+      xpDeficit = Math.max(0, xpRange(startLevel, 100 - curRare, startXp) - bag.totalExpXp);
+    }
+  }
+
+  // 3. Optionally spend leftover BP on Big Exp Candies (50 BP = 1 Big) if still short
+  if (useBp && xpDeficit > 0 && bpLeft >= 50) {
+    const needBig = Math.floor(xpDeficit / bigXp);
+    const canBuy = Math.min(Math.floor(bpLeft / 50), needBig > 0 ? needBig : 1);
+    if (canBuy > 0) {
+      bigFromBp = canBuy;
+      bpSpentExp = canBuy * 50;
+      bpLeft -= bpSpentExp;
+      xpDeficit = Math.max(0, xpDeficit - bigFromBp * bigXp);
+    }
+  }
+
+  // 4. Cover any remaining XP deficit with minimum-cost Pokemart Exp Candies
+  const martBuy = solveMinMartPurchase(xpDeficit, candies);
+  const bagExpUsed = allocateBagExp(xpRange(startLevel, 100 - curRare, startXp) - bigFromBp * bigXp - martBuy.xp, bag, candies);
+
+  // Cash-only baseline (using only owned bag + extraRare, keeping all BP & Shards)
+  const cashOnlyDeficit = Math.max(0, xpRange(startLevel, 100 - (rareFromBag + rareFromExtra), startXp) - bag.totalExpXp);
+  const cashOnlyMart = solveMinMartPurchase(cashOnlyDeficit, candies);
+
+  const expTargetLevel = 100 - curRare;
+  const totalAffordable = martBuy.cost <= money;
+
+  // All-ranks quick reference table (Lv. 5 -> 100)
+  const rankTable = [];
+  for (let r = 0; r <= 5; r++) {
+    let tot = 0;
+    let cross = null;
+    for (let lv = 5; lv < 100; lv++) {
+      const need = xpToNextLevel(lv, r, regXp);
+      tot += need;
+      if (cross === null && need > bigXp * 2) cross = lv;
+    }
+    const lv99Xp = xpToNextLevel(99, r, regXp);
+    const lv99ValueMoney = Math.round((lv99Xp / bigXp) * 96000);
+    const fullMart = solveMinMartPurchase(tot, candies);
+    rankTable.push({
+      rank: r,
+      totalXp: tot,
+      bigEquiv: Math.ceil(tot / bigXp),
+      allCashCost: fullMart.cost,
+      bpCrossoverLv: cross,
+      lv99Xp,
+      lv99ValueMoney
+    });
+  }
+
+  return {
+    regKey,
+    regXp,
+    targetRank,
+    startLevel,
+    startXp,
+    candies,
+    bpCrossoverLv,
+    totalXpAll,
+    bag,
+    bagReachLevel,
+    bagAloneReady,
+    currencies: { money, bp: bpAvail, shards: shardsAvail },
+    plan: {
+      expTargetLevel,
+      totalRareUsed: curRare,
+      rareFromBag,
+      rareFromExtra,
+      rareFromShards,
+      shardsSpent,
+      rareFromBp,
+      bpSpentRare,
+      moneySavedByBpRare,
+      bigFromBp,
+      bpSpentExp,
+      totalBpSpent: bpSpentRare + bpSpentExp,
+      bagExpUsed,
+      martBuy,
+      totalAffordable,
+      moneyShortBy: Math.max(0, martBuy.cost - money),
+      moneyLeftAfter: Math.max(0, money - martBuy.cost),
+      cashOnlyMart,
+      cashSavedByBpShards: Math.max(0, cashOnlyMart.cost - martBuy.cost)
+    },
+    rareValueMilestones: [99, 95, 90, 80, 70].map(lv => ({
+      lv,
+      xp: lvlXp[lv],
+      moneyValue: Math.round((lvlXp[lv] / bigXp) * 96000),
+      beatsBpBig: lvlXp[lv] > bigXp * 2
+    })),
+    rankTable
+  };
+}
+
 if (typeof window !== 'undefined') {
-  window.PokeCatchEngine = { buildTrackerReport, WEATHER_ICONS };
+  window.PokeCatchEngine = { buildTrackerReport, computeLevelPlan, WEATHER_ICONS };
 }
