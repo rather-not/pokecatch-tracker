@@ -7,87 +7,87 @@
 
 const BOSS_PRESETS = [
   // 8 Legendary Mega Raids (weekly Tuesday rotation, exact power & hp knobs from a.LegendZones)
-  { id: 71501, group: 'Legendary Mega Raid', name: 'Mega Mewtwo X',  zoneKey: 'zone:71501', power: 0.95, hp: 3.6, weather: null },
-  { id: 71502, group: 'Legendary Mega Raid', name: 'Mega Mewtwo Y',  zoneKey: 'zone:71502', power: 0.75, hp: 4.5, weather: null },
-  { id: 73801, group: 'Legendary Mega Raid', name: 'Mega Latias',    zoneKey: 'zone:73801', power: 0.83, hp: 4.5, weather: 'breeze' },
-  { id: 73811, group: 'Legendary Mega Raid', name: 'Mega Latios',    zoneKey: 'zone:73811', power: 0.87, hp: 4.5, weather: 'breeze' },
-  { id: 73821, group: 'Legendary Mega Raid', name: 'Primal Kyogre',  zoneKey: 'zone:73821', power: 0.71, hp: 4.5, weather: 'storm' },
+  { id: 71501, group: 'Legendary Mega Raid', name: 'Mega Mewtwo X', zoneKey: 'zone:71501', power: 0.95, hp: 3.6, weather: null },
+  { id: 71502, group: 'Legendary Mega Raid', name: 'Mega Mewtwo Y', zoneKey: 'zone:71502', power: 0.75, hp: 4.5, weather: null },
+  { id: 73801, group: 'Legendary Mega Raid', name: 'Mega Latias', zoneKey: 'zone:73801', power: 0.83, hp: 4.5, weather: 'breeze' },
+  { id: 73811, group: 'Legendary Mega Raid', name: 'Mega Latios', zoneKey: 'zone:73811', power: 0.87, hp: 4.5, weather: 'breeze' },
+  { id: 73821, group: 'Legendary Mega Raid', name: 'Primal Kyogre', zoneKey: 'zone:73821', power: 0.71, hp: 4.5, weather: 'storm' },
   { id: 73831, group: 'Legendary Mega Raid', name: 'Primal Groudon', zoneKey: 'zone:73831', power: 0.79, hp: 4.5, weather: 'sun' },
-  { id: 73841, group: 'Legendary Mega Raid', name: 'Mega Rayquaza',  zoneKey: 'zone:73841', power: 0.68, hp: 4.5, weather: 'gale' },
-  { id: 77191, group: 'Legendary Mega Raid', name: 'Mega Diancie',   zoneKey: 'zone:77191', power: 1.68, hp: 6.0, weather: null },
+  { id: 73841, group: 'Legendary Mega Raid', name: 'Mega Rayquaza', zoneKey: 'zone:73841', power: 0.68, hp: 4.5, weather: 'gale' },
+  { id: 77191, group: 'Legendary Mega Raid', name: 'Mega Diancie', zoneKey: 'zone:77191', power: 1.68, hp: 6.0, weather: null },
   // 10 Mega Chapter Raids (with exact power & hp knobs from app.js)
-  { id: 70181, group: 'Mega Chapter', name: 'Mega Pidgeot',   zoneKey: 'zone:9070181', power: 1.138, hp: 7.56,  weather: 'gale' },
-  { id: 70801, group: 'Mega Chapter', name: 'Mega Slowbro',   zoneKey: 'zone:9070801', power: 0.60,  hp: 7.20,  weather: 'rain' },
-  { id: 71301, group: 'Mega Chapter', name: 'Mega Gyarados',  zoneKey: 'zone:9071301', power: 0.419, hp: 5.07,  weather: 'storm' },
-  { id: 73101, group: 'Mega Chapter', name: 'Mega Manectric', zoneKey: 'zone:9073101', power: 2.15,  hp: 7.27,  weather: 'storm' },
-  { id: 73341, group: 'Mega Chapter', name: 'Mega Altaria',   zoneKey: 'zone:9073341', power: 0.82,  hp: 5.20,  weather: 'gale' },
-  { id: 73591, group: 'Mega Chapter', name: 'Mega Absol',     zoneKey: 'zone:9073591', power: 0.575, hp: 10.35, weather: 'storm' },
-  { id: 73621, group: 'Mega Chapter', name: 'Mega Glalie',    zoneKey: 'zone:9073621', power: 0.635, hp: 10.21, weather: 'snow' },
-  { id: 73191, group: 'Mega Chapter', name: 'Mega Sharpedo',  zoneKey: 'zone:9073191', power: 0.43,  hp: 12.19, weather: 'rain' },
-  { id: 74601, group: 'Mega Chapter', name: 'Mega Abomasnow', zoneKey: 'zone:9074601', power: 0.50,  hp: 14.68, weather: 'blizzard' },
-  { id: 74481, group: 'Mega Chapter', name: 'Mega Lucario',   zoneKey: 'zone:9074481', power: 0.42,  hp: 10.0,  weather: null },
+  { id: 70181, group: 'Mega Chapter', name: 'Mega Pidgeot', zoneKey: 'zone:9070181', power: 1.138, hp: 7.56, weather: 'gale' },
+  { id: 70801, group: 'Mega Chapter', name: 'Mega Slowbro', zoneKey: 'zone:9070801', power: 0.60, hp: 7.20, weather: 'rain' },
+  { id: 71301, group: 'Mega Chapter', name: 'Mega Gyarados', zoneKey: 'zone:9071301', power: 0.419, hp: 5.07, weather: 'storm' },
+  { id: 73101, group: 'Mega Chapter', name: 'Mega Manectric', zoneKey: 'zone:9073101', power: 2.15, hp: 7.27, weather: 'storm' },
+  { id: 73341, group: 'Mega Chapter', name: 'Mega Altaria', zoneKey: 'zone:9073341', power: 0.82, hp: 5.20, weather: 'gale' },
+  { id: 73591, group: 'Mega Chapter', name: 'Mega Absol', zoneKey: 'zone:9073591', power: 0.575, hp: 10.35, weather: 'storm' },
+  { id: 73621, group: 'Mega Chapter', name: 'Mega Glalie', zoneKey: 'zone:9073621', power: 0.635, hp: 10.21, weather: 'snow' },
+  { id: 73191, group: 'Mega Chapter', name: 'Mega Sharpedo', zoneKey: 'zone:9073191', power: 0.43, hp: 12.19, weather: 'rain' },
+  { id: 74601, group: 'Mega Chapter', name: 'Mega Abomasnow', zoneKey: 'zone:9074601', power: 0.50, hp: 14.68, weather: 'blizzard' },
+  { id: 74481, group: 'Mega Chapter', name: 'Mega Lucario', zoneKey: 'zone:9074481', power: 0.42, hp: 10.0, weather: null },
   // All Legendary Zones (with exact power & hp knobs from a.LegendZones)
-  { id: 144, group: 'Kanto',  name: 'Articuno',   zoneKey: 'zone:144', power: 0.343, hp: 9.11,  weather: null },
-  { id: 145, group: 'Kanto',  name: 'Zapdos',     zoneKey: 'zone:145', power: 0.350, hp: 6.32,  weather: null },
-  { id: 146, group: 'Kanto',  name: 'Moltres',    zoneKey: 'zone:146', power: 0.268, hp: 11.84, weather: null },
-  { id: 150, group: 'Kanto',  name: 'Mewtwo',     zoneKey: 'zone:150', power: 0.324, hp: 5.29,  weather: null },
-  { id: 151, group: 'Kanto',  name: 'Mew',        zoneKey: 'zone:151', power: 0.509, hp: 4.59,  weather: null },
-  { id: 249, group: 'Johto',  name: 'Lugia',      zoneKey: 'zone:249', power: 0.494, hp: 4.33,  weather: null },
-  { id: 250, group: 'Johto',  name: 'Ho-Oh',      zoneKey: 'zone:250', power: 0.409, hp: 10.89, weather: null },
-  { id: 251, group: 'Johto',  name: 'Celebi',     zoneKey: 'zone:251', power: 0.520, hp: 6.76,  weather: null },
-  { id: 377, group: 'Hoenn',  name: 'Regirock',   zoneKey: 'zone:377', power: 0.784, hp: 5.07,  weather: null },
-  { id: 378, group: 'Hoenn',  name: 'Regice',     zoneKey: 'zone:378', power: 0.530, hp: 7.79,  weather: null },
-  { id: 379, group: 'Hoenn',  name: 'Registeel',  zoneKey: 'zone:379', power: 0.700, hp: 5.59,  weather: null },
-  { id: 382, group: 'Hoenn',  name: 'Kyogre',     zoneKey: 'zone:382', power: 0.380, hp: 5.70,  weather: 'rain' },
-  { id: 383, group: 'Hoenn',  name: 'Groudon',    zoneKey: 'zone:383', power: 0.400, hp: 6.81,  weather: 'sun' },
-  { id: 384, group: 'Hoenn',  name: 'Rayquaza',   zoneKey: 'zone:384', power: 0.288, hp: 8.44,  weather: null },
-  { id: 385, group: 'Hoenn',  name: 'Jirachi',    zoneKey: 'zone:385', power: 0.490, hp: 6.86,  weather: null },
-  { id: 386, group: 'Hoenn',  name: 'Deoxys',     zoneKey: 'zone:386', power: 0.549, hp: 14.43, weather: null },
-  { id: 480, group: 'Sinnoh', name: 'Uxie',       zoneKey: 'zone:480', power: 1.094, hp: 4.54,  weather: null },
-  { id: 482, group: 'Sinnoh', name: 'Azelf',      zoneKey: 'zone:482', power: 0.555, hp: 8.36,  weather: null },
-  { id: 483, group: 'Sinnoh', name: 'Dialga',     zoneKey: 'zone:483', power: 0.239, hp: 4.92,  weather: null },
-  { id: 484, group: 'Sinnoh', name: 'Palkia',     zoneKey: 'zone:484', power: 0.218, hp: 4.72,  weather: null },
-  { id: 485, group: 'Sinnoh', name: 'Heatran',    zoneKey: 'zone:485', power: 0.517, hp: 6.93,  weather: null },
-  { id: 486, group: 'Sinnoh', name: 'Regigigas',  zoneKey: 'zone:486', power: 0.262, hp: 6.81,  weather: null },
-  { id: 487,   group: 'Sinnoh', name: 'Giratina',          zoneKey: 'zone:487',   power: 0.520, hp: 3.03,  weather: null },
-  { id: 48701, group: 'Sinnoh', name: 'Giratina (Origin)', zoneKey: 'zone:48701', power: 0.380, hp: 4.06,  weather: null },
-  { id: 488,   group: 'Sinnoh', name: 'Cresselia',         zoneKey: 'zone:488',   power: 0.690, hp: 4.41,  weather: null },
-  { id: 491,   group: 'Sinnoh', name: 'Darkrai',           zoneKey: 'zone:491',   power: 0.770, hp: 8.68,  weather: null },
-  { id: 492,   group: 'Sinnoh', name: 'Shaymin',           zoneKey: 'zone:492',   power: 1.483, hp: 6.35,  weather: null },
-  { id: 49201, group: 'Sinnoh', name: 'Shaymin (Sky)',     zoneKey: 'zone:49201', power: 0.826, hp: 9.11,  weather: null },
-  { id: 493,   group: 'Sinnoh', name: 'Arceus',            zoneKey: 'zone:493',   power: 0.800, hp: 3.90,  weather: null },
-  { id: 494,   group: 'Unova',  name: 'Victini',           zoneKey: 'zone:494',   power: 0.710, hp: 4.50,  weather: null },
-  { id: 638,   group: 'Unova',  name: 'Cobalion',          zoneKey: 'zone:638',   power: 0.510, hp: 6.72,  weather: null },
-  { id: 639,   group: 'Unova',  name: 'Terrakion',         zoneKey: 'zone:639',   power: 0.430, hp: 8.19,  weather: null },
-  { id: 640,   group: 'Unova',  name: 'Virizion',          zoneKey: 'zone:640',   power: 0.810, hp: 12.81, weather: null },
-  { id: 64101, group: 'Unova',  name: 'Tornadus (Therian)',  zoneKey: 'zone:64101', power: 0.590, hp: 7.70,  weather: null },
-  { id: 64201, group: 'Unova',  name: 'Thundurus (Therian)', zoneKey: 'zone:64201', power: 0.360, hp: 9.22,  weather: null },
-  { id: 643,   group: 'Unova',  name: 'Reshiram',          zoneKey: 'zone:643',   power: 0.245, hp: 5.89,  weather: null },
-  { id: 644,   group: 'Unova',  name: 'Zekrom',            zoneKey: 'zone:644',   power: 0.282, hp: 5.18,  weather: null },
-  { id: 645,   group: 'Unova',  name: 'Landorus',          zoneKey: 'zone:645',   power: 0.350, hp: 9.87,  weather: null },
-  { id: 64501, group: 'Unova',  name: 'Landorus (Therian)',zoneKey: 'zone:64501', power: 0.269, hp: 10.73, weather: null },
-  { id: 646,   group: 'Unova',  name: 'Kyurem',            zoneKey: 'zone:646',   power: 0.440, hp: 4.95,  weather: null },
-  { id: 64601, group: 'Unova',  name: 'Kyurem (Black)',    zoneKey: 'zone:64601', power: 0.400, hp: 4.39,  weather: 'snow' },
-  { id: 64602, group: 'Unova',  name: 'Kyurem (White)',    zoneKey: 'zone:64602', power: 0.218, hp: 6.12,  weather: 'snow' },
-  { id: 647,   group: 'Unova',  name: 'Keldeo',            zoneKey: 'zone:647',   power: 0.690, hp: 6.78,  weather: null },
-  { id: 648,   group: 'Unova',  name: 'Meloetta',          zoneKey: 'zone:648',   power: 0.470, hp: 5.15,  weather: null },
-  { id: 64801, group: 'Unova',  name: 'Meloetta (Pirouette)', zoneKey: 'zone:64801', power: 0.690, hp: 6.69, weather: null },
-  { id: 649,   group: 'Unova',  name: 'Genesect',          zoneKey: 'zone:649',   power: 0.450, hp: 16.59, weather: null },
-  { id: 716,   group: 'Kalos',  name: 'Xerneas',           zoneKey: 'zone:716',   power: 0.630, hp: 6.05,  weather: null },
-  { id: 717,   group: 'Kalos',  name: 'Yveltal',           zoneKey: 'zone:717',   power: 0.505, hp: 6.01,  weather: null },
-  { id: 718,   group: 'Kalos',  name: 'Zygarde',           zoneKey: 'zone:718',   power: 0.582, hp: 10.31, weather: null },
-  { id: 719,   group: 'Kalos',  name: 'Diancie',           zoneKey: 'zone:719',   power: 0.866, hp: 10.55, weather: null },
-  { id: 720,   group: 'Kalos',  name: 'Hoopa',             zoneKey: 'zone:720',   power: 1.259, hp: 20.84, weather: null },
-  { id: 72001, group: 'Kalos',  name: 'Hoopa (Unbound)',   zoneKey: 'zone:72001', power: 0.256, hp: 18.41, weather: null },
-  { id: 721,   group: 'Kalos',  name: 'Volcanion',         zoneKey: 'zone:721',   power: 0.332, hp: 6.72,  weather: null },
+  { id: 144, group: 'Kanto', name: 'Articuno', zoneKey: 'zone:144', power: 0.343, hp: 9.11, weather: null },
+  { id: 145, group: 'Kanto', name: 'Zapdos', zoneKey: 'zone:145', power: 0.350, hp: 6.32, weather: null },
+  { id: 146, group: 'Kanto', name: 'Moltres', zoneKey: 'zone:146', power: 0.268, hp: 11.84, weather: null },
+  { id: 150, group: 'Kanto', name: 'Mewtwo', zoneKey: 'zone:150', power: 0.324, hp: 5.29, weather: null },
+  { id: 151, group: 'Kanto', name: 'Mew', zoneKey: 'zone:151', power: 0.509, hp: 4.59, weather: null },
+  { id: 249, group: 'Johto', name: 'Lugia', zoneKey: 'zone:249', power: 0.494, hp: 4.33, weather: null },
+  { id: 250, group: 'Johto', name: 'Ho-Oh', zoneKey: 'zone:250', power: 0.409, hp: 10.89, weather: null },
+  { id: 251, group: 'Johto', name: 'Celebi', zoneKey: 'zone:251', power: 0.520, hp: 6.76, weather: null },
+  { id: 377, group: 'Hoenn', name: 'Regirock', zoneKey: 'zone:377', power: 0.784, hp: 5.07, weather: null },
+  { id: 378, group: 'Hoenn', name: 'Regice', zoneKey: 'zone:378', power: 0.530, hp: 7.79, weather: null },
+  { id: 379, group: 'Hoenn', name: 'Registeel', zoneKey: 'zone:379', power: 0.700, hp: 5.59, weather: null },
+  { id: 382, group: 'Hoenn', name: 'Kyogre', zoneKey: 'zone:382', power: 0.380, hp: 5.70, weather: 'rain' },
+  { id: 383, group: 'Hoenn', name: 'Groudon', zoneKey: 'zone:383', power: 0.400, hp: 6.81, weather: 'sun' },
+  { id: 384, group: 'Hoenn', name: 'Rayquaza', zoneKey: 'zone:384', power: 0.288, hp: 8.44, weather: null },
+  { id: 385, group: 'Hoenn', name: 'Jirachi', zoneKey: 'zone:385', power: 0.490, hp: 6.86, weather: null },
+  { id: 386, group: 'Hoenn', name: 'Deoxys', zoneKey: 'zone:386', power: 0.549, hp: 14.43, weather: null },
+  { id: 480, group: 'Sinnoh', name: 'Uxie', zoneKey: 'zone:480', power: 1.094, hp: 4.54, weather: null },
+  { id: 482, group: 'Sinnoh', name: 'Azelf', zoneKey: 'zone:482', power: 0.555, hp: 8.36, weather: null },
+  { id: 483, group: 'Sinnoh', name: 'Dialga', zoneKey: 'zone:483', power: 0.239, hp: 4.92, weather: null },
+  { id: 484, group: 'Sinnoh', name: 'Palkia', zoneKey: 'zone:484', power: 0.218, hp: 4.72, weather: null },
+  { id: 485, group: 'Sinnoh', name: 'Heatran', zoneKey: 'zone:485', power: 0.517, hp: 6.93, weather: null },
+  { id: 486, group: 'Sinnoh', name: 'Regigigas', zoneKey: 'zone:486', power: 0.262, hp: 6.81, weather: null },
+  { id: 487, group: 'Sinnoh', name: 'Giratina', zoneKey: 'zone:487', power: 0.520, hp: 3.03, weather: null },
+  { id: 48701, group: 'Sinnoh', name: 'Giratina (Origin)', zoneKey: 'zone:48701', power: 0.380, hp: 4.06, weather: null },
+  { id: 488, group: 'Sinnoh', name: 'Cresselia', zoneKey: 'zone:488', power: 0.690, hp: 4.41, weather: null },
+  { id: 491, group: 'Sinnoh', name: 'Darkrai', zoneKey: 'zone:491', power: 0.770, hp: 8.68, weather: null },
+  { id: 492, group: 'Sinnoh', name: 'Shaymin', zoneKey: 'zone:492', power: 1.483, hp: 6.35, weather: null },
+  { id: 49201, group: 'Sinnoh', name: 'Shaymin (Sky)', zoneKey: 'zone:49201', power: 0.826, hp: 9.11, weather: null },
+  { id: 493, group: 'Sinnoh', name: 'Arceus', zoneKey: 'zone:493', power: 0.800, hp: 3.90, weather: null },
+  { id: 494, group: 'Unova', name: 'Victini', zoneKey: 'zone:494', power: 0.710, hp: 4.50, weather: null },
+  { id: 638, group: 'Unova', name: 'Cobalion', zoneKey: 'zone:638', power: 0.510, hp: 6.72, weather: null },
+  { id: 639, group: 'Unova', name: 'Terrakion', zoneKey: 'zone:639', power: 0.430, hp: 8.19, weather: null },
+  { id: 640, group: 'Unova', name: 'Virizion', zoneKey: 'zone:640', power: 0.810, hp: 12.81, weather: null },
+  { id: 64101, group: 'Unova', name: 'Tornadus (Therian)', zoneKey: 'zone:64101', power: 0.590, hp: 7.70, weather: null },
+  { id: 64201, group: 'Unova', name: 'Thundurus (Therian)', zoneKey: 'zone:64201', power: 0.360, hp: 9.22, weather: null },
+  { id: 643, group: 'Unova', name: 'Reshiram', zoneKey: 'zone:643', power: 0.245, hp: 5.89, weather: null },
+  { id: 644, group: 'Unova', name: 'Zekrom', zoneKey: 'zone:644', power: 0.282, hp: 5.18, weather: null },
+  { id: 645, group: 'Unova', name: 'Landorus', zoneKey: 'zone:645', power: 0.350, hp: 9.87, weather: null },
+  { id: 64501, group: 'Unova', name: 'Landorus (Therian)', zoneKey: 'zone:64501', power: 0.269, hp: 10.73, weather: null },
+  { id: 646, group: 'Unova', name: 'Kyurem', zoneKey: 'zone:646', power: 0.440, hp: 4.95, weather: null },
+  { id: 64601, group: 'Unova', name: 'Kyurem (Black)', zoneKey: 'zone:64601', power: 0.400, hp: 4.39, weather: 'snow' },
+  { id: 64602, group: 'Unova', name: 'Kyurem (White)', zoneKey: 'zone:64602', power: 0.218, hp: 6.12, weather: 'snow' },
+  { id: 647, group: 'Unova', name: 'Keldeo', zoneKey: 'zone:647', power: 0.690, hp: 6.78, weather: null },
+  { id: 648, group: 'Unova', name: 'Meloetta', zoneKey: 'zone:648', power: 0.470, hp: 5.15, weather: null },
+  { id: 64801, group: 'Unova', name: 'Meloetta (Pirouette)', zoneKey: 'zone:64801', power: 0.690, hp: 6.69, weather: null },
+  { id: 649, group: 'Unova', name: 'Genesect', zoneKey: 'zone:649', power: 0.450, hp: 16.59, weather: null },
+  { id: 716, group: 'Kalos', name: 'Xerneas', zoneKey: 'zone:716', power: 0.630, hp: 6.05, weather: null },
+  { id: 717, group: 'Kalos', name: 'Yveltal', zoneKey: 'zone:717', power: 0.505, hp: 6.01, weather: null },
+  { id: 718, group: 'Kalos', name: 'Zygarde', zoneKey: 'zone:718', power: 0.582, hp: 10.31, weather: null },
+  { id: 719, group: 'Kalos', name: 'Diancie', zoneKey: 'zone:719', power: 0.866, hp: 10.55, weather: null },
+  { id: 720, group: 'Kalos', name: 'Hoopa', zoneKey: 'zone:720', power: 1.259, hp: 20.84, weather: null },
+  { id: 72001, group: 'Kalos', name: 'Hoopa (Unbound)', zoneKey: 'zone:72001', power: 0.256, hp: 18.41, weather: null },
+  { id: 721, group: 'Kalos', name: 'Volcanion', zoneKey: 'zone:721', power: 0.332, hp: 6.72, weather: null },
   // All 8 Roaming Legendaries (ROAM_POWER: 0.6, ROAM_HP: 4.0 + signature weather)
-  { id: 243, group: 'Roamers', name: 'Raikou',    zoneKey: 'zone:243', power: 0.6, hp: 4.0, weather: 'storm' },
-  { id: 244, group: 'Roamers', name: 'Entei',     zoneKey: 'zone:244', power: 0.6, hp: 4.0, weather: 'sun' },
-  { id: 245, group: 'Roamers', name: 'Suicune',   zoneKey: 'zone:245', power: 0.6, hp: 4.0, weather: 'rain' },
-  { id: 380, group: 'Roamers', name: 'Latias',    zoneKey: 'zone:380', power: 0.6, hp: 4.0, weather: 'breeze' },
-  { id: 381, group: 'Roamers', name: 'Latios',    zoneKey: 'zone:381', power: 0.6, hp: 4.0, weather: 'breeze' },
-  { id: 481, group: 'Roamers', name: 'Mesprit',   zoneKey: 'zone:481', power: 0.6, hp: 4.0, weather: null },
-  { id: 641, group: 'Roamers', name: 'Tornadus',  zoneKey: 'zone:641', power: 0.6, hp: 4.0, weather: 'gale' },
+  { id: 243, group: 'Roamers', name: 'Raikou', zoneKey: 'zone:243', power: 0.6, hp: 4.0, weather: 'storm' },
+  { id: 244, group: 'Roamers', name: 'Entei', zoneKey: 'zone:244', power: 0.6, hp: 4.0, weather: 'sun' },
+  { id: 245, group: 'Roamers', name: 'Suicune', zoneKey: 'zone:245', power: 0.6, hp: 4.0, weather: 'rain' },
+  { id: 380, group: 'Roamers', name: 'Latias', zoneKey: 'zone:380', power: 0.6, hp: 4.0, weather: 'breeze' },
+  { id: 381, group: 'Roamers', name: 'Latios', zoneKey: 'zone:381', power: 0.6, hp: 4.0, weather: 'breeze' },
+  { id: 481, group: 'Roamers', name: 'Mesprit', zoneKey: 'zone:481', power: 0.6, hp: 4.0, weather: null },
+  { id: 641, group: 'Roamers', name: 'Tornadus', zoneKey: 'zone:641', power: 0.6, hp: 4.0, weather: 'gale' },
   { id: 642, group: 'Roamers', name: 'Thundurus', zoneKey: 'zone:642', power: 0.6, hp: 4.0, weather: 'storm' }
 ];
 
@@ -174,6 +174,9 @@ function buildLearnAllCache(gd, bd) {
     if (cache[id]) return cache[id];
     const entry = bd.dex[String(id)];
     if (!entry) return (cache[id] = []);
+    if (entry.ownLearn) {
+      return (cache[id] = (entry.l || []).map(([lv, mk]) => [lv, mk]));
+    }
     const map = new Map();
     const baseId = entry.base || id;
     const chain = [];
@@ -213,13 +216,50 @@ function prettyMove(mk) {
 }
 
 const LEGEND_IDS = new Set([
-  144,145,146,150,151,
-  243,244,245,249,250,251,
-  377,378,379,380,381,382,383,384,385,386,
-  480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,
-  638,639,640,641,642,643,644,645,646,647,648,649,
-  716,717,718,719,720,721
+  144, 145, 146, 150, 151,
+  243, 244, 245, 249, 250, 251,
+  377, 378, 379, 380, 381, 382, 383, 384, 385, 386,
+  480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494,
+  638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649,
+  716, 717, 718, 719, 720, 721
 ]);
+
+const SINGLE_BEING_BASES = new Set([
+  386, // Deoxys
+  479, // Rotom
+  487, // Giratina
+  492, // Shaymin
+  493, // Arceus
+  641, // Tornadus
+  642, // Thundurus
+  645, // Landorus
+  646, // Kyurem
+  648, // Meloetta
+  649, // Genesect
+  720  // Hoopa
+]);
+
+// Game rule a.CONFIG.TEAM_APART: fused forms cannot team with their fusion partner
+const TEAM_APART = [
+  [643, [64602]], // Reshiram <-> Kyurem-White
+  [644, [64601]]  // Zekrom <-> Kyurem-Black
+];
+
+function isMegaDex(d) {
+  return !!(d && (d.mega || /-mega(?:-|$)|-primal$/.test(d.slug || '')));
+}
+
+function isTeamApart(idA, idB) {
+  return TEAM_APART.some(([a, list]) => (idA === a && list.includes(idB)) || (idB === a && list.includes(idA)));
+}
+
+// Mirrors game's beingOf (Normal) and speciesOf (Elite) uniqueness keys exactly
+function teamUniquenessKey(m, enforceEliteTeamRules) {
+  if (m.isMega) return 'mega';
+  if (SINGLE_BEING_BASES.has(m.baseId)) return `single:${m.baseId}`;
+  if (enforceEliteTeamRules) return `sp:${m.id}`;
+  return `${m.shiny ? 'shiny' : 'mon'}:${m.id}`;
+}
 
 const ELITE_ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 
@@ -235,7 +275,7 @@ function optimizeForBoss(gd, bd, save, bossPreset, mode = 'balanced', eliteTier 
     if (names[String(id)]) return names[String(id)];
     const d = bd.dex[String(id)];
     if (d?.base && names[String(d.base)]) {
-      if (Number(id) >= 70000) return `Mega ${names[String(d.base)]}`;
+      if (isMegaDex(d)) return `Mega ${names[String(d.base)]}`;
       const suffix = d.slug ? d.slug.split('-').slice(1).map(s => s[0].toUpperCase() + s.slice(1)).join(' ') : 'Alt';
       return `${names[String(d.base)]} (${suffix})`;
     }
@@ -260,8 +300,10 @@ function optimizeForBoss(gd, bd, save, bossPreset, mode = 'balanced', eliteTier 
     if (!d) return null;
     const lv = overrideLevel != null ? overrideLevel : Math.min(mon.level || 1, cap);
     const rank = overrideRank != null ? overrideRank : (mon.rank || 0);
+    // Game rule Es(): in Elite Tiers, ranks above the tier only count at 10% (ELITE.OVER = 0.1)
+    const effRank = (tier > 0 && rank > tier) ? (tier + (rank - tier) * 0.1) : rank;
     const shiny = !!mon.shiny;
-    const st = calcStats(d, lv, shiny, rank, 1);
+    const st = calcStats(d, lv, shiny, effRank, 1);
     const banned = new Set(mon.ban || []);
     const allLearned = getLearnAll(mon.id).filter(([mlv, mk]) => mlv <= lv && !MOVE_BLACKLIST.has(mk));
     let activeLearned = allLearned.filter(([, mk]) => !banned.has(mk));
@@ -329,7 +371,8 @@ function optimizeForBoss(gd, bd, save, bossPreset, mode = 'balanced', eliteTier 
       uid: mon.uid,
       id: mon.id,
       baseId: d.base || mon.id,
-      isMega: !!d.base && mon.id >= 70000,
+      isMega: isMegaDex(d),
+      isSingle: SINGLE_BEING_BASES.has(d.base || mon.id),
       isLegend: LEGEND_IDS.has(d.base || mon.id),
       name: monName(mon.id),
       types: d.t,
@@ -360,21 +403,17 @@ function optimizeForBoss(gd, bd, save, bossPreset, mode = 'balanced', eliteTier 
   allScored.sort((a, b) => b.score - a.score);
 
   const picked = [];
-  const usedSpecies = new Set();
-  const usedBaseSpecies = new Set();
-  let hasMega = false;
+  const usedKeys = new Set();
   let legendCount = 0;
   const isLegMegaRaid = bossPreset.group === 'Legendary Mega Raid';
   const enforceEliteTeamRules = tier > 0 || isLegMegaRaid;
   const maxLegends = enforceEliteTeamRules ? 1 : Infinity;
   for (const m of allScored) {
-    if (usedSpecies.has(m.id)) continue;
-    if (enforceEliteTeamRules && usedBaseSpecies.has(m.baseId)) continue;
-    if (m.isMega && hasMega) continue;
+    const key = teamUniquenessKey(m, enforceEliteTeamRules);
+    if (usedKeys.has(key)) continue;
+    if (picked.some(p => isTeamApart(m.id, p.id))) continue;
     if (m.isLegend && legendCount >= maxLegends) continue;
-    usedSpecies.add(m.id);
-    usedBaseSpecies.add(m.baseId);
-    if (m.isMega) hasMega = true;
+    usedKeys.add(key);
     if (m.isLegend) legendCount++;
     picked.push(m);
     if (picked.length >= 6) break;
@@ -390,9 +429,10 @@ function optimizeForBoss(gd, bd, save, bossPreset, mode = 'balanced', eliteTier 
   const optTotal = picked.reduce((a, b) => a + b.totalDmg, 0);
   const curTotal = currentTeam.reduce((a, b) => a + b.totalDmg, 0);
 
-  // 1. Level-to-100 projections: owned mons with level < 100 that would beat #6 (or gain significant DPS if already in Top 6)
+  // 1. Level-to-100 projections: owned mons with level < 100 that would beat #6 (or beat their own conflicting slot in Top 6)
   const sixthScore = picked.length >= 6 ? picked[5].score : 0;
   const pickedByUid = new Map(picked.map((m, idx) => [m.uid, { ...m, slot: idx + 1 }]));
+  const pickedByKey = new Map(picked.map((m, idx) => [teamUniquenessKey(m, enforceEliteTeamRules), { ...m, slot: idx + 1 }]));
   const levelUpMap = new Map();
   for (const mon of (save.mons || [])) {
     if ((mon.level || 1) >= cap) continue;
@@ -400,16 +440,17 @@ function optimizeForBoss(gd, bd, save, bossPreset, mode = 'balanced', eliteTier 
     const lv100Ev = evalMon(mon, cap, null);
     if (!curEv || !lv100Ev) continue;
     const inTop6 = pickedByUid.has(mon.uid);
-    if (!inTop6 && lv100Ev.score <= sixthScore) continue;
+    const conflict = !inTop6 ? pickedByKey.get(teamUniquenessKey(lv100Ev, enforceEliteTeamRules)) : null;
+    const apartConflict = !inTop6 && picked.some(p => isTeamApart(lv100Ev.id, p.id) && lv100Ev.score <= p.score);
+    if (apartConflict) continue;
+    const threshold = conflict ? conflict.score : sixthScore;
+    if (!inTop6 && lv100Ev.score <= threshold) continue;
     // Deduplicate by species ID (keep highest lv100 score)
     const prev = levelUpMap.get(mon.id);
     if (prev && prev.lv100Score >= lv100Ev.score) continue;
-    const teamDpsDelta = inTop6
-      ? (lv100Ev.dps - curEv.dps)
-      : (lv100Ev.dps - (picked[5]?.dps || 0));
-    const teamTotalDelta = inTop6
-      ? (lv100Ev.totalDmg - curEv.totalDmg)
-      : (lv100Ev.totalDmg - (picked[5]?.totalDmg || 0));
+    const replaced = inTop6 ? curEv : (conflict || picked[5]);
+    const teamDpsDelta = lv100Ev.dps - (replaced?.dps || 0);
+    const teamTotalDelta = lv100Ev.totalDmg - (replaced?.totalDmg || 0);
     levelUpMap.set(mon.id, {
       uid: mon.uid,
       id: mon.id,
@@ -488,7 +529,20 @@ function optimizeForBoss(gd, bd, save, bossPreset, mode = 'balanced', eliteTier 
       const tTotal = team.reduce((a, b) => a + b.totalDmg, 0);
       const megas = team.filter(m => m.isMega).length;
       const legends = team.filter(m => m.isLegend).length;
-      const dupSpecies = new Set(team.map(m => m.baseId)).size < team.length;
+      const seenKeys = new Set();
+      let beingConflict = false;
+      for (const m of team) {
+        if (m.isMega) continue;
+        const k = teamUniquenessKey(m, enforceEliteTeamRules);
+        if (seenKeys.has(k)) beingConflict = true;
+        seenKeys.add(k);
+      }
+      let apartConflict = false;
+      for (let i = 0; i < team.length; i++) {
+        for (let j = i + 1; j < team.length; j++) {
+          if (isTeamApart(team[i].id, team[j].id)) apartConflict = true;
+        }
+      }
       return {
         team,
         dps: tDps,
@@ -497,7 +551,10 @@ function optimizeForBoss(gd, bd, save, bossPreset, mode = 'balanced', eliteTier 
         totalDmg: tTotal,
         megas,
         legends,
-        dupSpecies,
+        enforceEliteTeamRules,
+        beingConflict,
+        apartConflict,
+        dupSpecies: beingConflict,
         dpsDiffPct: optDps > 0 ? Math.round(((tDps - optDps) / optDps) * 100) : 0,
         totalDiffPct: optTotal > 0 ? Math.round(((tTotal - optTotal) / optTotal) * 100) : 0
       };

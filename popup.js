@@ -463,11 +463,13 @@ function renderBossOptimizer() {
   if (customEval.team.length) {
     const ruleWarn = customEval.megas > 1
       ? `⚠️ ${customEval.megas} Megas (max 1!)`
-      : (BOSS_TIER > 0 && customEval.legends > 1)
-        ? `⚠️ ${customEval.legends} Legends (Elite max 1!)`
-        : (BOSS_TIER > 0 && customEval.dupSpecies)
-          ? `⚠️ Duplicate species (Elite forbids)`
-          : null;
+      : (customEval.enforceEliteTeamRules && customEval.legends > 1)
+        ? `⚠️ ${customEval.legends} Legends (max 1!)`
+        : customEval.apartConflict
+          ? `⚠️ Fusion conflict (Reshiram/Kyurem-W or Zekrom/Kyurem-B)`
+          : customEval.beingConflict
+            ? `⚠️ Duplicate form/species (not allowed)`
+            : null;
     html += `<div class="card">
       <div class="card-row">
         <div class="card-title">Custom Team Summary</div>
@@ -539,7 +541,11 @@ function renderBossOptimizer() {
     if (bp) return bp.name;
     if (GAME_DATA?.pokemon?.[String(id)]) return GAME_DATA.pokemon[String(id)];
     const d = BATTLE_DATA?.dex?.[String(id)];
-    if (d?.base && GAME_DATA?.pokemon?.[String(d.base)]) return `Mega ${GAME_DATA.pokemon[String(d.base)]}`;
+    if (d?.base && GAME_DATA?.pokemon?.[String(d.base)]) {
+      if (d.mega || /-mega(?:-|$)|-primal$/.test(d.slug || '')) return `Mega ${GAME_DATA.pokemon[String(d.base)]}`;
+      const suffix = d.slug ? d.slug.split('-').slice(1).map(s => s[0].toUpperCase() + s.slice(1)).join(' ') : 'Alt';
+      return `${GAME_DATA.pokemon[String(d.base)]} (${suffix})`;
+    }
     return `#${id}`;
   };
   const filteredLogs = LOGS_SHOW_ALL ? BATTLE_LOGS : BATTLE_LOGS.filter(l => l.bossId === preset.id);
